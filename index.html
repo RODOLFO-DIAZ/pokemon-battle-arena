@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Arena de combate entre dos Pokémon con datos de PokéAPI.">
+    <title>Pokémon Battle Arena</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-header">
+        <h1 class="site-title">Pokémon Battle Arena</h1>
+    </header>
+
+    <main class="site-main">
+        <!-- Picker: choose one Pokémon for each side -->
+        <section id="picker" class="screen" aria-labelledby="picker-title">
+            <h2 id="picker-title" class="screen-title">Elige a los luchadores</h2>
+        </section>
+
+        <!-- Battle: both fighters attack at once, no turns -->
+        <section id="battle" class="screen" aria-labelledby="battle-title" hidden>
+            <h2 id="battle-title" class="screen-title">Combate</h2>
+        </section>
+
+        <!-- Finished: winner and play again -->
+        <section id="finished" class="screen" aria-labelledby="finished-title" hidden>
+            <h2 id="finished-title" class="screen-title">Fin del combate</h2>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>
+            Datos de
+            <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a>.
+            Proyecto sin afiliación con Nintendo, Game Freak ni The Pokémon Company.
+        </p>
+    </footer>
+</body>
+</html>
