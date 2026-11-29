@@ -7,8 +7,11 @@
     --color-text: #1b1f2a;
     --color-text-muted: #4a5264;
     --color-accent: #b3261e;
+    --color-accent-hover: #8c1d17;
+    --color-on-accent: #ffffff;
     --color-focus: #1a56db;
     --color-border: #d5dae6;
+    --color-border-strong: #7a8296;
 
     --font-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-size-base: 1rem;
@@ -16,11 +19,14 @@
     --font-size-screen-title: clamp(1.25rem, 1.1rem + 0.75vw, 1.625rem);
     --font-size-small: 0.875rem;
 
+    --space-sm: 0.5rem;
     --space-md: 1rem;
     --space-lg: 1.5rem;
     --space-xl: 2rem;
 
+    --radius-sm: 8px;
     --radius-md: 12px;
+    --target-min: 2.75rem;
     --content-width: min(100% - 2 * var(--space-md), 64rem);
 }
 
@@ -106,8 +112,122 @@ a:focus-visible {
     font-size: var(--font-size-screen-title);
 }
 
+/* ==========================================================================
+   Picker
+   ========================================================================== */
+.picker-grid {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+/* ==========================================================================
+   Components: button
+   ========================================================================== */
+.button {
+    min-height: var(--target-min);
+    padding: var(--space-sm) var(--space-md);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Components: search
+   ========================================================================== */
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.search-title {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.search-label {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
+.search-row {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--target-min);
+    padding: var(--space-sm);
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.search-input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+}
+
+.suggestions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.suggestion-button {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-sm);
+    font: inherit;
+    text-align: left;
+    color: var(--color-text);
+    background-color: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.suggestion-button:hover {
+    background-color: var(--color-bg);
+}
+
+.suggestion-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+}
+
+.search-status {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
 @media (min-width: 48rem) {
     .screen {
         padding: var(--space-xl);
+    }
+
+    .picker-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-xl);
     }
 }
