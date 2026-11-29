@@ -221,6 +221,10 @@ a:focus-visible {
     color: var(--color-text-muted);
 }
 
+.search-status-error {
+    color: var(--color-accent);
+}
+
 @media (min-width: 48rem) {
     .screen {
         padding: var(--space-xl);

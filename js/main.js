@@ -1,5 +1,9 @@
 // Entry point: wires the modules together and starts the app.
 
+import { setupSearch } from "./search.js";
+
+const SEARCH_FORM_IDS = ["search-1", "search-2"];
+
 const SCREEN_IDS = ["picker", "battle", "finished"];
 
 const screens = new Map(
@@ -12,5 +16,7 @@ function showScreen(screenId) {
         element.hidden = id !== screenId;
     });
 }
+
+SEARCH_FORM_IDS.forEach((id) => setupSearch(document.getElementById(id)));
 
 showScreen("picker");
