@@ -12,9 +12,20 @@ const SIDES = [
 
 const SCREEN_IDS = ["picker", "battle", "finished"];
 
+const START_HINTS = {
+    waiting: "Elige un Pokémon para cada lado.",
+    ready: "¡Listos! Pulsa Combatir para empezar.",
+};
+
 const screens = new Map(
     SCREEN_IDS.map((id) => [id, document.getElementById(id)])
 );
+const startButton = document.getElementById("start-battle");
+const startHint = document.getElementById("start-hint");
+const battleTitle = document.getElementById("battle-title");
+
+// The loaded fighter of each side, or null while it is missing or loading.
+const fighters = SIDES.map(() => null);
 
 // Only one screen is visible at a time: picker → battle → finished.
 function showScreen(screenId) {
@@ -23,13 +34,33 @@ function showScreen(screenId) {
     });
 }
 
-SIDES.forEach(({ formId, cardId }) => {
+function updateStartButton() {
+    const ready = fighters.every((fighter) => fighter !== null);
+    startButton.disabled = !ready;
+    startHint.textContent = ready ? START_HINTS.ready : START_HINTS.waiting;
+}
+
+SIDES.forEach(({ formId, cardId }, index) => {
     const card = document.getElementById(cardId);
     setupSearch(document.getElementById(formId), {
         // A new lookup replaces the current fighter, even if it then fails.
-        onLookupStart: () => clearFighterCard(card),
-        onFound: (pokemon) => renderFighterCard(card, createFighter(pokemon)),
+        onLookupStart: () => {
+            fighters[index] = null;
+            clearFighterCard(card);
+            updateStartButton();
+        },
+        onFound: (pokemon) => {
+            const fighter = createFighter(pokemon);
+            renderFighterCard(card, fighter);
+            fighters[index] = fighter;
+            updateStartButton();
+        },
     });
+});
+
+startButton.addEventListener("click", () => {
+    showScreen("battle");
+    battleTitle.focus(); // the button is gone, so keyboard focus moves to the new screen
 });
 
 showScreen("picker");

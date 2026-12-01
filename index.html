@@ -54,11 +54,17 @@
                     <article id="fighter-card-2" class="fighter-card" aria-labelledby="fighter-card-2-name" hidden></article>
                 </div>
             </div>
+
+            <!-- Start: enabled once both fighters are loaded -->
+            <div class="picker-actions">
+                <button id="start-battle" type="button" class="button" aria-describedby="start-hint" disabled>¡Combatir!</button>
+                <p id="start-hint" class="picker-hint" role="status">Elige un Pokémon para cada lado.</p>
+            </div>
         </section>
 
         <!-- Battle: both fighters attack at once, no turns -->
         <section id="battle" class="screen" aria-labelledby="battle-title" hidden>
-            <h2 id="battle-title" class="screen-title">Combate</h2>
+            <h2 id="battle-title" class="screen-title" tabindex="-1">Combate</h2>
         </section>
 
         <!-- Finished: winner and play again -->

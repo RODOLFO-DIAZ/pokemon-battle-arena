@@ -126,6 +126,20 @@ a:focus-visible {
     gap: var(--space-md);
 }
 
+.picker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+}
+
+.picker-hint {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
 /* ==========================================================================
    Components: button
    ========================================================================== */
@@ -141,8 +155,14 @@ a:focus-visible {
     cursor: pointer;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
     background-color: var(--color-accent-hover);
+}
+
+.button:disabled {
+    color: var(--color-text-muted);
+    background-color: var(--color-border);
+    cursor: not-allowed;
 }
 
 .button:focus-visible {
