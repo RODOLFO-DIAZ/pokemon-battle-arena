@@ -20,33 +20,39 @@
             <h2 id="picker-title" class="screen-title">Elige a los luchadores</h2>
 
             <div class="picker-grid">
-                <!-- Fighter 1 search -->
-                <form id="search-1" class="search" aria-labelledby="search-title-1">
-                    <h3 id="search-title-1" class="search-title">Luchador 1</h3>
-                    <label for="search-input-1" class="search-label">Nombre o número</label>
-                    <div class="search-row">
-                        <input id="search-input-1" class="search-input" type="search" name="query"
-                            required maxlength="40" autocomplete="off" spellcheck="false"
-                            aria-controls="suggestions-1" aria-describedby="search-status-1">
-                        <button type="submit" class="button">Buscar</button>
-                    </div>
-                    <ul id="suggestions-1" class="suggestions" aria-label="Sugerencias para el luchador 1" hidden></ul>
-                    <p id="search-status-1" class="search-status" role="status"></p>
-                </form>
+                <!-- Fighter 1: search and card -->
+                <div class="picker-side">
+                    <form id="search-1" class="search" aria-labelledby="search-title-1">
+                        <h3 id="search-title-1" class="search-title">Luchador 1</h3>
+                        <label for="search-input-1" class="search-label">Nombre o número</label>
+                        <div class="search-row">
+                            <input id="search-input-1" class="search-input" type="search" name="query"
+                                required maxlength="40" autocomplete="off" spellcheck="false"
+                                aria-controls="suggestions-1" aria-describedby="search-status-1">
+                            <button type="submit" class="button">Buscar</button>
+                        </div>
+                        <ul id="suggestions-1" class="suggestions" aria-label="Sugerencias para el luchador 1" hidden></ul>
+                        <p id="search-status-1" class="search-status" role="status"></p>
+                    </form>
+                    <article id="fighter-card-1" class="fighter-card" aria-labelledby="fighter-card-1-name" hidden></article>
+                </div>
 
-                <!-- Fighter 2 search -->
-                <form id="search-2" class="search" aria-labelledby="search-title-2">
-                    <h3 id="search-title-2" class="search-title">Luchador 2</h3>
-                    <label for="search-input-2" class="search-label">Nombre o número</label>
-                    <div class="search-row">
-                        <input id="search-input-2" class="search-input" type="search" name="query"
-                            required maxlength="40" autocomplete="off" spellcheck="false"
-                            aria-controls="suggestions-2" aria-describedby="search-status-2">
-                        <button type="submit" class="button">Buscar</button>
-                    </div>
-                    <ul id="suggestions-2" class="suggestions" aria-label="Sugerencias para el luchador 2" hidden></ul>
-                    <p id="search-status-2" class="search-status" role="status"></p>
-                </form>
+                <!-- Fighter 2: search and card -->
+                <div class="picker-side">
+                    <form id="search-2" class="search" aria-labelledby="search-title-2">
+                        <h3 id="search-title-2" class="search-title">Luchador 2</h3>
+                        <label for="search-input-2" class="search-label">Nombre o número</label>
+                        <div class="search-row">
+                            <input id="search-input-2" class="search-input" type="search" name="query"
+                                required maxlength="40" autocomplete="off" spellcheck="false"
+                                aria-controls="suggestions-2" aria-describedby="search-status-2">
+                            <button type="submit" class="button">Buscar</button>
+                        </div>
+                        <ul id="suggestions-2" class="suggestions" aria-label="Sugerencias para el luchador 2" hidden></ul>
+                        <p id="search-status-2" class="search-status" role="status"></p>
+                    </form>
+                    <article id="fighter-card-2" class="fighter-card" aria-labelledby="fighter-card-2-name" hidden></article>
+                </div>
             </div>
         </section>
 

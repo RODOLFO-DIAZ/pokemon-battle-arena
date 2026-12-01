@@ -1,8 +1,14 @@
 // Entry point: wires the modules together and starts the app.
 
 import { setupSearch } from "./search.js";
+import { createFighter } from "./fighter.js";
+import { renderFighterCard } from "./fighter-card.js";
 
-const SEARCH_FORM_IDS = ["search-1", "search-2"];
+// One search form and one card per side.
+const SIDES = [
+    { formId: "search-1", cardId: "fighter-card-1" },
+    { formId: "search-2", cardId: "fighter-card-2" },
+];
 
 const SCREEN_IDS = ["picker", "battle", "finished"];
 
@@ -17,6 +23,11 @@ function showScreen(screenId) {
     });
 }
 
-SEARCH_FORM_IDS.forEach((id) => setupSearch(document.getElementById(id)));
+SIDES.forEach(({ formId, cardId }) => {
+    const card = document.getElementById(cardId);
+    setupSearch(document.getElementById(formId), {
+        onFound: (pokemon) => renderFighterCard(card, createFighter(pokemon)),
+    });
+});
 
 showScreen("picker");
