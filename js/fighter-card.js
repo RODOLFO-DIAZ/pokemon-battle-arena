@@ -68,3 +68,8 @@ export function renderFighterCard(card, fighter) {
     card.replaceChildren(createSprite(fighter), info);
     card.hidden = false;
 }
+
+export function clearFighterCard(card) {
+    card.replaceChildren();
+    card.hidden = true;
+}

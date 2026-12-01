@@ -2,7 +2,7 @@
 
 import { setupSearch } from "./search.js";
 import { createFighter } from "./fighter.js";
-import { renderFighterCard } from "./fighter-card.js";
+import { renderFighterCard, clearFighterCard } from "./fighter-card.js";
 
 // One search form and one card per side.
 const SIDES = [
@@ -26,6 +26,8 @@ function showScreen(screenId) {
 SIDES.forEach(({ formId, cardId }) => {
     const card = document.getElementById(cardId);
     setupSearch(document.getElementById(formId), {
+        // A new lookup replaces the current fighter, even if it then fails.
+        onLookupStart: () => clearFighterCard(card),
         onFound: (pokemon) => renderFighterCard(card, createFighter(pokemon)),
     });
 });
