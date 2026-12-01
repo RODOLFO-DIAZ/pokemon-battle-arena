@@ -120,6 +120,26 @@ a:focus-visible {
     gap: var(--space-lg);
 }
 
+.picker-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.picker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+}
+
+.picker-hint {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
 /* ==========================================================================
    Components: button
    ========================================================================== */
@@ -135,8 +155,14 @@ a:focus-visible {
     cursor: pointer;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
     background-color: var(--color-accent-hover);
+}
+
+.button:disabled {
+    color: var(--color-text-muted);
+    background-color: var(--color-border);
+    cursor: not-allowed;
 }
 
 .button:focus-visible {
@@ -223,6 +249,66 @@ a:focus-visible {
 
 .search-status-error {
     color: var(--color-accent);
+}
+
+/* ==========================================================================
+   Components: fighter card
+   ========================================================================== */
+.fighter-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fighter-card[hidden] {
+    display: none;
+}
+
+.fighter-sprite {
+    flex-shrink: 0;
+    width: 6rem;
+    height: 6rem;
+    image-rendering: pixelated;
+}
+
+.fighter-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.fighter-name {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.fighter-hp,
+.fighter-moves-empty {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
+.fighter-moves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fighter-move {
+    padding: 0.125rem var(--space-sm);
+    font-size: var(--font-size-small);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
 }
 
 @media (min-width: 48rem) {

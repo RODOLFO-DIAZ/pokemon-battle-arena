@@ -21,7 +21,9 @@ const MESSAGES = {
     http: "PokéAPI no respondió como se esperaba. Pulsa Buscar para reintentar.",
 };
 
-export function setupSearch(form, { onFound } = {}) {
+// onLookupStart runs when a lookup begins, so the caller can drop the current fighter.
+// onFound runs only for the latest lookup; aborted or stale responses never reach it.
+export function setupSearch(form, { onLookupStart, onFound } = {}) {
     const input = form.querySelector(".search-input");
     const list = form.querySelector(".suggestions");
     const status = form.querySelector(".search-status");
@@ -105,6 +107,7 @@ export function setupSearch(form, { onFound } = {}) {
         lookupController = new AbortController();
         const requestId = ++lookupRequestId;
         showStatus(MESSAGES.searching(text));
+        onLookupStart?.();
         try {
             const pokemon = await getPokemon(normalizeName(text), lookupController.signal);
             if (requestId === lookupRequestId) {
