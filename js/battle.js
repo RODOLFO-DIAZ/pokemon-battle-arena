@@ -4,6 +4,18 @@
 export const DAMAGE_MIN = 10;
 export const DAMAGE_MAX = 25;
 
+// HP bar color bands: above half is high, above a fifth is medium, the rest is low.
+export const HP_MEDIUM_RATIO = 0.5;
+export const HP_LOW_RATIO = 0.2;
+
+export function getHpLevel(fighter) {
+    const ratio = fighter.hp / fighter.maxHp;
+    if (ratio > HP_MEDIUM_RATIO) {
+        return "high";
+    }
+    return ratio > HP_LOW_RATIO ? "medium" : "low";
+}
+
 // Integer in [DAMAGE_MIN, DAMAGE_MAX], both included.
 // `random` returns a number in [0, 1), like Math.random; tests pass fixed values.
 export function rollDamage(random = Math.random) {

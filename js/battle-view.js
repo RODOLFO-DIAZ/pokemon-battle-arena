@@ -1,6 +1,9 @@
 // Battle screen view: both fighters on a diagonal, their HP, the message box and the moves.
 
 import { createSprite } from "./sprite.js";
+import { getHpLevel } from "./battle.js";
+
+const HP_LEVELS = ["high", "medium", "low"];
 
 // Fighter 1 is the player, bottom left and seen from behind; fighter 2 faces it from the top right.
 const SIDES = [
@@ -35,6 +38,10 @@ function findSideElements({ id, movesId }) {
 // The bar is scaled, not resized, so the change can be animated cheaply with CSS.
 function renderHp(elements, fighter) {
     elements.hpFill.style.transform = `scaleX(${fighter.hp / fighter.maxHp})`;
+    const level = getHpLevel(fighter);
+    for (const name of HP_LEVELS) {
+        elements.hpFill.classList.toggle(`hp-bar-fill-${name}`, name === level);
+    }
     elements.hpText.textContent = MESSAGES.hp(fighter.hp, fighter.maxHp);
 }
 

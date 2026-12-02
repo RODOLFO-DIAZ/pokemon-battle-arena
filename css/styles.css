@@ -17,6 +17,8 @@
     --color-grass: #b9dc9a;
     --color-platform: rgb(76 120 52 / 0.35);
     --color-hp-high: #2e7d32;
+    --color-hp-medium: #a16207;
+    --color-hp-low: #b3261e;
     --color-hp-track: #e3e7ef;
 
     --font-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -447,7 +449,16 @@ a:focus-visible {
     height: 100%;
     background-color: var(--color-hp-high);
     transform-origin: left center;
-    transition: transform 0.4s ease-out;
+    transition: transform 0.4s ease-out, background-color 0.4s ease-out;
+}
+
+/* battle-view.js sets one level class from getHpLevel() in battle.js */
+.hp-bar-fill-medium {
+    background-color: var(--color-hp-medium);
+}
+
+.hp-bar-fill-low {
+    background-color: var(--color-hp-low);
 }
 
 @media (prefers-reduced-motion: reduce) {
