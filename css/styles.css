@@ -12,6 +12,12 @@
     --color-focus: #1a56db;
     --color-border: #d5dae6;
     --color-border-strong: #7a8296;
+    --color-sky: #cfe6f7;
+    --color-horizon: #eef6e4;
+    --color-grass: #b9dc9a;
+    --color-platform: rgb(76 120 52 / 0.35);
+    --color-hp-high: #2e7d32;
+    --color-hp-track: #e3e7ef;
 
     --font-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-size-base: 1rem;
@@ -311,7 +317,128 @@ a:focus-visible {
     border-radius: var(--radius-sm);
 }
 
+/* ==========================================================================
+   Battle
+   ========================================================================== */
+/* Own background: sky above, grass below, drawn only with gradients. */
+.battle-field {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-md);
+    background-image: linear-gradient(
+        to bottom,
+        var(--color-sky) 0%,
+        var(--color-horizon) 48%,
+        var(--color-grass) 52%,
+        var(--color-grass) 100%
+    );
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* Diagonal: the rival's sprite sits on the right, the player's on the left. */
+.battle-fighter {
+    display: grid;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.battle-fighter-rival {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "status sprite";
+}
+
+.battle-fighter-player {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "sprite status";
+}
+
+.battle-fighter-player .battle-status {
+    justify-self: end;
+}
+
+.battle-sprite-slot {
+    grid-area: sprite;
+    padding-bottom: var(--space-sm);
+    /* Oval platform under the sprite */
+    background-image: radial-gradient(
+        ellipse 50% 18% at 50% 88%,
+        var(--color-platform) 0 98%,
+        transparent 100%
+    );
+}
+
+.battle-sprite {
+    display: block;
+    width: clamp(6rem, 22vw, 10rem);
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.battle-status {
+    grid-area: status;
+    width: 100%;
+    max-width: 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+}
+
+.battle-name {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.battle-hp {
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.battle-message {
+    min-height: 3em;
+    margin: var(--space-md) 0 0;
+    padding: var(--space-sm) var(--space-md);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+}
+
+/* ==========================================================================
+   Components: HP bar
+   ========================================================================== */
+.hp-bar {
+    height: 0.625rem;
+    overflow: hidden;
+    background-color: var(--color-hp-track);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+}
+
+/* battle-view.js sets transform: scaleX(hp / maxHp) */
+.hp-bar-fill {
+    height: 100%;
+    background-color: var(--color-hp-high);
+    transform-origin: left center;
+    transition: transform 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hp-bar-fill {
+        transition: none;
+    }
+}
+
 @media (min-width: 48rem) {
+    .battle-field {
+        padding: var(--space-lg) var(--space-xl);
+    }
+
     .screen {
         padding: var(--space-xl);
     }

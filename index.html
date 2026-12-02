@@ -65,6 +65,30 @@
         <!-- Battle: both fighters attack at once, no turns -->
         <section id="battle" class="screen" aria-labelledby="battle-title" hidden>
             <h2 id="battle-title" class="screen-title" tabindex="-1">Combate</h2>
+
+            <div class="battle-field">
+                <!-- Fighter 2: top right, seen from the front -->
+                <article id="battle-fighter-2" class="battle-fighter battle-fighter-rival" aria-labelledby="battle-name-2">
+                    <div class="battle-status">
+                        <h3 id="battle-name-2" class="battle-name"></h3>
+                        <div class="hp-bar" aria-hidden="true"><div class="hp-bar-fill"></div></div>
+                        <p class="battle-hp"></p>
+                    </div>
+                    <div class="battle-sprite-slot"></div>
+                </article>
+
+                <!-- Fighter 1: bottom left, seen from behind -->
+                <article id="battle-fighter-1" class="battle-fighter battle-fighter-player" aria-labelledby="battle-name-1">
+                    <div class="battle-status">
+                        <h3 id="battle-name-1" class="battle-name"></h3>
+                        <div class="hp-bar" aria-hidden="true"><div class="hp-bar-fill"></div></div>
+                        <p class="battle-hp"></p>
+                    </div>
+                    <div class="battle-sprite-slot"></div>
+                </article>
+            </div>
+
+            <p id="battle-message" class="battle-message" role="status"></p>
         </section>
 
         <!-- Finished: winner and play again -->

@@ -1,35 +1,12 @@
 // Fighter card view: sprite, name, HP and moves of a loaded fighter.
 
-const PLACEHOLDER_SPRITE = "assets/placeholder-sprite.svg";
-const SPRITE_SIZE = 96; // PokéAPI default sprites are 96 × 96
+import { createSprite } from "./sprite.js";
 
 const MESSAGES = {
-    sprite: (name) => `Imagen de ${name}`,
-    noSprite: (name) => `${name} no tiene imagen`,
     hp: (hp) => `PS: ${hp}`,
     moves: "Movimientos",
     noMoves: "Sin movimientos",
 };
-
-function createSprite(fighter) {
-    const image = document.createElement("img");
-    image.className = "fighter-sprite";
-    image.width = SPRITE_SIZE;
-    image.height = SPRITE_SIZE;
-    const showPlaceholder = () => {
-        image.src = PLACEHOLDER_SPRITE;
-        image.alt = MESSAGES.noSprite(fighter.name);
-    };
-    if (fighter.sprites.front === null) {
-        showPlaceholder();
-    } else {
-        // A broken sprite URL falls back to the placeholder too.
-        image.addEventListener("error", showPlaceholder, { once: true });
-        image.src = fighter.sprites.front;
-        image.alt = MESSAGES.sprite(fighter.name);
-    }
-    return image;
-}
 
 function createMoveList(moves) {
     if (moves.length === 0) {
@@ -65,7 +42,8 @@ export function renderFighterCard(card, fighter) {
     info.className = "fighter-info";
     info.append(name, hp, createMoveList(fighter.moves));
 
-    card.replaceChildren(createSprite(fighter), info);
+    const sprite = createSprite(fighter.sprites.front, fighter.name, "fighter-sprite");
+    card.replaceChildren(sprite, info);
     card.hidden = false;
 }
 

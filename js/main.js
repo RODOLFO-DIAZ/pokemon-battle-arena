@@ -3,6 +3,8 @@
 import { setupSearch } from "./search.js";
 import { createFighter } from "./fighter.js";
 import { renderFighterCard, clearFighterCard } from "./fighter-card.js";
+import { createBattle } from "./battle.js";
+import { createBattleView } from "./battle-view.js";
 
 // One search form and one card per side.
 const SIDES = [
@@ -23,9 +25,13 @@ const screens = new Map(
 const startButton = document.getElementById("start-battle");
 const startHint = document.getElementById("start-hint");
 const battleTitle = document.getElementById("battle-title");
+const battleView = createBattleView(document.getElementById("battle-message"));
 
 // The loaded fighter of each side, or null while it is missing or loading.
 const fighters = SIDES.map(() => null);
+
+// The current battle state from battle.js, or null before the first battle.
+let battle = null;
 
 // Only one screen is visible at a time: picker → battle → finished.
 function showScreen(screenId) {
@@ -59,6 +65,8 @@ SIDES.forEach(({ formId, cardId }, index) => {
 });
 
 startButton.addEventListener("click", () => {
+    battle = createBattle(fighters);
+    battleView.showFighters(battle);
     showScreen("battle");
     battleTitle.focus(); // the button is gone, so keyboard focus moves to the new screen
 });
