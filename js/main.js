@@ -3,7 +3,7 @@
 import { setupSearch } from "./search.js";
 import { createFighter } from "./fighter.js";
 import { renderFighterCard, clearFighterCard } from "./fighter-card.js";
-import { createBattle } from "./battle.js";
+import { createBattle, attack } from "./battle.js";
 import { createBattleView } from "./battle-view.js";
 
 // One search form and one card per side.
@@ -25,13 +25,19 @@ const screens = new Map(
 const startButton = document.getElementById("start-battle");
 const startHint = document.getElementById("start-hint");
 const battleTitle = document.getElementById("battle-title");
-const battleView = createBattleView(document.getElementById("battle-message"));
-
 // The loaded fighter of each side, or null while it is missing or loading.
 const fighters = SIDES.map(() => null);
 
 // The current battle state from battle.js, or null before the first battle.
 let battle = null;
+
+// No turns: any move of either side hits the other side at once.
+const battleView = createBattleView(document.getElementById("battle-message"), {
+    onMove: (sideIndex, move) => {
+        battle = attack(battle, sideIndex, move);
+        battleView.showHit(battle);
+    },
+});
 
 // Only one screen is visible at a time: picker → battle → finished.
 function showScreen(screenId) {

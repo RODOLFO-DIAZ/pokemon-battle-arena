@@ -409,6 +409,28 @@ a:focus-visible {
     border-radius: var(--radius-md);
 }
 
+.move-panels {
+    display: grid;
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+}
+
+.move-panel-title {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--font-size-base);
+}
+
+/* 2 × 2: four moves, or fewer when the Pokémon knows fewer */
+.move-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+}
+
+.move-button {
+    overflow-wrap: anywhere;
+}
+
 /* ==========================================================================
    Components: HP bar
    ========================================================================== */
@@ -437,6 +459,11 @@ a:focus-visible {
 @media (min-width: 48rem) {
     .battle-field {
         padding: var(--space-lg) var(--space-xl);
+    }
+
+    .move-panels {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-xl);
     }
 
     .screen {
