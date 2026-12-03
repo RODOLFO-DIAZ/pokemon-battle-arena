@@ -33,6 +33,7 @@ const screens = new Map(
 const startButton = document.getElementById("start-battle");
 const startHint = document.getElementById("start-hint");
 const battleTitle = document.getElementById("battle-title");
+const playAgainButton = document.getElementById("play-again");
 // The loaded fighter of each side, or null while it is missing or loading.
 const fighters = SIDES.map(() => null);
 
@@ -65,9 +66,11 @@ function updateStartButton() {
     startHint.textContent = ready ? START_HINTS.ready : START_HINTS.waiting;
 }
 
-SIDES.forEach(({ formId, cardId }, index) => {
+// The search form and card of each side, kept so "play again" can empty them.
+const pickerSides = SIDES.map(({ formId, cardId }, index) => {
+    const form = document.getElementById(formId);
     const card = document.getElementById(cardId);
-    setupSearch(document.getElementById(formId), {
+    const search = setupSearch(form, {
         // A new lookup replaces the current fighter, even if it then fails.
         onLookupStart: () => {
             fighters[index] = null;
@@ -81,6 +84,7 @@ SIDES.forEach(({ formId, cardId }, index) => {
             updateStartButton();
         },
     });
+    return { form, card, search };
 });
 
 startButton.addEventListener("click", () => {
@@ -88,6 +92,19 @@ startButton.addEventListener("click", () => {
     battleView.showFighters(battle);
     showState("battle");
     battleTitle.focus(); // the button is gone, so keyboard focus moves to the new screen
+});
+
+// Back to an empty picker, so two fresh Pokémon are chosen for the next battle.
+playAgainButton.addEventListener("click", () => {
+    pickerSides.forEach(({ card, search }, index) => {
+        search.reset();
+        clearFighterCard(card);
+        fighters[index] = null;
+    });
+    battle = null;
+    updateStartButton();
+    showState("picker");
+    pickerSides[0].form.querySelector(".search-input").focus();
 });
 
 showState("picker");
