@@ -14,6 +14,14 @@ const SIDES = [
 
 const SCREEN_IDS = ["picker", "battle", "finished"];
 
+// Sections visible in each app state: once finished, the battle stays on screen
+// above the result so the final HP can still be seen.
+const VISIBLE_SCREENS = {
+    picker: ["picker"],
+    battle: ["battle"],
+    finished: ["battle", "finished"],
+};
+
 const START_HINTS = {
     waiting: "Elige un Pokémon para cada lado.",
     ready: "¡Listos! Pulsa Combatir para empezar.",
@@ -25,6 +33,7 @@ const screens = new Map(
 const startButton = document.getElementById("start-battle");
 const startHint = document.getElementById("start-hint");
 const battleTitle = document.getElementById("battle-title");
+const playAgainButton = document.getElementById("play-again");
 // The loaded fighter of each side, or null while it is missing or loading.
 const fighters = SIDES.map(() => null);
 
@@ -36,13 +45,18 @@ const battleView = createBattleView(document.getElementById("battle-message"), {
     onMove: (sideIndex, move) => {
         battle = attack(battle, sideIndex, move);
         battleView.showHit(battle);
+        if (battle.winnerIndex !== null) { // moves are disabled now, so this runs once
+            showState("finished");
+            battleView.showResult(battle);
+        }
     },
 });
 
-// Only one screen is visible at a time: picker → battle → finished.
-function showScreen(screenId) {
+// App states: picker → battle → finished.
+function showState(state) {
+    const visible = VISIBLE_SCREENS[state];
     screens.forEach((element, id) => {
-        element.hidden = id !== screenId;
+        element.hidden = !visible.includes(id);
     });
 }
 
@@ -52,9 +66,11 @@ function updateStartButton() {
     startHint.textContent = ready ? START_HINTS.ready : START_HINTS.waiting;
 }
 
-SIDES.forEach(({ formId, cardId }, index) => {
+// The search form and card of each side, kept so "play again" can empty them.
+const pickerSides = SIDES.map(({ formId, cardId }, index) => {
+    const form = document.getElementById(formId);
     const card = document.getElementById(cardId);
-    setupSearch(document.getElementById(formId), {
+    const search = setupSearch(form, {
         // A new lookup replaces the current fighter, even if it then fails.
         onLookupStart: () => {
             fighters[index] = null;
@@ -68,13 +84,27 @@ SIDES.forEach(({ formId, cardId }, index) => {
             updateStartButton();
         },
     });
+    return { form, card, search };
 });
 
 startButton.addEventListener("click", () => {
     battle = createBattle(fighters);
     battleView.showFighters(battle);
-    showScreen("battle");
+    showState("battle");
     battleTitle.focus(); // the button is gone, so keyboard focus moves to the new screen
 });
 
-showScreen("picker");
+// Back to an empty picker, so two fresh Pokémon are chosen for the next battle.
+playAgainButton.addEventListener("click", () => {
+    pickerSides.forEach(({ card, search }, index) => {
+        search.reset();
+        clearFighterCard(card);
+        fighters[index] = null;
+    });
+    battle = null;
+    updateStartButton();
+    showState("picker");
+    pickerSides[0].form.querySelector(".search-input").focus();
+});
+
+showState("picker");

@@ -142,4 +142,19 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         }
         lookUp(text);
     });
+
+    // Back to an empty form: pending suggestions and lookups are dropped, so none of them
+    // can fill the form or call onFound after the reset.
+    function reset() {
+        suggestLater.cancel();
+        suggestRequestId++;
+        lookupRequestId++;
+        lookupController?.abort();
+        lookupController = null;
+        input.value = "";
+        hideSuggestions();
+        showStatus("");
+    }
+
+    return { reset };
 }

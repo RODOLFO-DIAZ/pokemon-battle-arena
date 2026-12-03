@@ -103,9 +103,11 @@
             </div>
         </section>
 
-        <!-- Finished: winner and play again -->
-        <section id="finished" class="screen" aria-labelledby="finished-title" hidden>
-            <h2 id="finished-title" class="screen-title">Fin del combate</h2>
+        <!-- Finished: shown below the battle, which stays visible with the final HP -->
+        <section id="finished" class="screen screen-result" aria-labelledby="finished-title" hidden>
+            <h2 id="finished-title" class="screen-title" tabindex="-1">Fin del combate</h2>
+            <p id="finished-summary" class="result-summary"></p>
+            <button id="play-again" type="button" class="button result-action">Jugar otra vez</button>
         </section>
     </main>
 

@@ -20,7 +20,11 @@ const MESSAGES = {
     hit: (attacker, move, damage) => `¡${attacker.name} usó ${move}! −${damage} PS`,
     fainted: (fighter) => `¡${fighter.name} no puede seguir!`,
     movesTitle: (fighter) => `Movimientos de ${fighter.name}`,
+    winner: (fighter) => `¡${fighter.name} gana!`,
+    winnerHp: (fighter) => `Le quedaron ${fighter.hp} de ${fighter.maxHp} PS.`,
 };
+
+const RESULT_IDS = { title: "finished-title", summary: "finished-summary" };
 
 function findSideElements({ id, movesId }) {
     const root = document.getElementById(id);
@@ -72,6 +76,8 @@ function describeHit(battle) {
 // `onMove(sideIndex, move)` runs when a move button of that side is pressed.
 export function createBattleView(messageElement, { onMove }) {
     const sides = SIDES.map(findSideElements);
+    const resultTitle = document.getElementById(RESULT_IDS.title);
+    const resultSummary = document.getElementById(RESULT_IDS.summary);
 
     // One listener per grid, set up once: the buttons inside change with every battle.
     sides.forEach((elements, index) => {
@@ -110,9 +116,18 @@ export function createBattleView(messageElement, { onMove }) {
         renderHp(sides[targetIndex], battle.fighters[targetIndex]);
         messageElement.textContent = describeHit(battle);
         if (battle.winnerIndex !== null) {
-            setMovesEnabled(false); // the end screen arrives in the next step
+            setMovesEnabled(false);
         }
     }
 
-    return { showFighters, showHit };
+    // Called once when the battle ends. Focus moves to the result heading, so screen
+    // readers announce the winner and keyboard users are not left on a disabled button.
+    function showResult(battle) {
+        const winner = battle.fighters[battle.winnerIndex];
+        resultTitle.textContent = MESSAGES.winner(winner);
+        resultSummary.textContent = MESSAGES.winnerHp(winner);
+        resultTitle.focus();
+    }
+
+    return { showFighters, showHit, showResult };
 }
