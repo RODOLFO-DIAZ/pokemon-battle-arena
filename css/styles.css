@@ -121,6 +121,19 @@ a:focus-visible {
 }
 
 /* ==========================================================================
+   Result: shown below the battle once a fighter reaches 0 HP
+   ========================================================================== */
+.screen-result {
+    margin-top: var(--space-lg);
+    text-align: center;
+}
+
+.result-summary {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+/* ==========================================================================
    Picker
    ========================================================================== */
 .picker-grid {

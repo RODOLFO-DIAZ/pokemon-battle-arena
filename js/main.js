@@ -14,6 +14,14 @@ const SIDES = [
 
 const SCREEN_IDS = ["picker", "battle", "finished"];
 
+// Sections visible in each app state: once finished, the battle stays on screen
+// above the result so the final HP can still be seen.
+const VISIBLE_SCREENS = {
+    picker: ["picker"],
+    battle: ["battle"],
+    finished: ["battle", "finished"],
+};
+
 const START_HINTS = {
     waiting: "Elige un Pokémon para cada lado.",
     ready: "¡Listos! Pulsa Combatir para empezar.",
@@ -36,13 +44,18 @@ const battleView = createBattleView(document.getElementById("battle-message"), {
     onMove: (sideIndex, move) => {
         battle = attack(battle, sideIndex, move);
         battleView.showHit(battle);
+        if (battle.winnerIndex !== null) { // moves are disabled now, so this runs once
+            showState("finished");
+            battleView.showResult(battle);
+        }
     },
 });
 
-// Only one screen is visible at a time: picker → battle → finished.
-function showScreen(screenId) {
+// App states: picker → battle → finished.
+function showState(state) {
+    const visible = VISIBLE_SCREENS[state];
     screens.forEach((element, id) => {
-        element.hidden = id !== screenId;
+        element.hidden = !visible.includes(id);
     });
 }
 
@@ -73,8 +86,8 @@ SIDES.forEach(({ formId, cardId }, index) => {
 startButton.addEventListener("click", () => {
     battle = createBattle(fighters);
     battleView.showFighters(battle);
-    showScreen("battle");
+    showState("battle");
     battleTitle.focus(); // the button is gone, so keyboard focus moves to the new screen
 });
 
-showScreen("picker");
+showState("picker");
