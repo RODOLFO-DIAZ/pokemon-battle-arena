@@ -33,9 +33,12 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
     let lookupRequestId = 0;
     let lookupController = null;
 
-    function showStatus(message, isError = false) {
+    // `screenReaderOnly` hides the text but keeps it announced: "Encontrado" repeats the
+    // name the card already shows.
+    function showStatus(message, { isError = false, screenReaderOnly = false } = {}) {
         status.textContent = message;
         status.classList.toggle("search-status-error", isError);
+        status.classList.toggle("visually-hidden", screenReaderOnly);
     }
 
     function hideSuggestions() {
@@ -80,7 +83,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
             return await getPokemonNames();
         } catch {
             if (requestId === suggestRequestId) {
-                showStatus(MESSAGES.namesFailed, true);
+                showStatus(MESSAGES.namesFailed, { isError: true });
             }
             return null;
         }
@@ -106,11 +109,11 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
 
     function showLookupError(error, text) {
         if (error instanceof NotFoundError) {
-            showStatus(MESSAGES.notFound(text), true);
+            showStatus(MESSAGES.notFound(text), { isError: true });
         } else if (error instanceof NetworkError) {
-            showStatus(MESSAGES.network, true);
+            showStatus(MESSAGES.network, { isError: true });
         } else {
-            showStatus(MESSAGES.http, true);
+            showStatus(MESSAGES.http, { isError: true });
         }
     }
 
@@ -126,7 +129,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         try {
             const pokemon = await getPokemon(normalizeName(text), lookupController.signal);
             if (requestId === lookupRequestId) {
-                showStatus(MESSAGES.found(formatName(pokemon.name)));
+                showStatus(MESSAGES.found(formatName(pokemon.name)), { screenReaderOnly: true });
                 onFound?.(pokemon);
             }
         } catch (error) {
@@ -186,7 +189,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         event.preventDefault();
         const text = input.value.trim();
         if (text === "") {
-            showStatus(MESSAGES.empty, true); // "required" lets a value of only spaces through
+            showStatus(MESSAGES.empty, { isError: true }); // "required" lets a value of only spaces through
             return;
         }
         lookUp(text);

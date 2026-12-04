@@ -6,10 +6,10 @@ import { renderFighterCard, clearFighterCard } from "./fighter-card.js";
 import { createBattle, attack } from "./battle.js";
 import { createBattleView } from "./battle-view.js";
 
-// One search form and one card per side.
+// One search form, one card and one change button per side.
 const SIDES = [
-    { formId: "search-1", cardId: "fighter-card-1" },
-    { formId: "search-2", cardId: "fighter-card-2" },
+    { formId: "search-1", cardId: "fighter-card-1", changeId: "change-fighter-1" },
+    { formId: "search-2", cardId: "fighter-card-2", changeId: "change-fighter-2" },
 ];
 
 const SCREEN_IDS = ["picker", "battle", "finished"];
@@ -70,11 +70,35 @@ function updateStartButton() {
     startHint.textContent = ready ? START_HINTS.ready : START_HINTS.waiting;
 }
 
-// The search form and card of each side, kept so "play again" can empty them.
-const pickerSides = SIDES.map(({ formId, cardId }, index) => {
+// While a side has its fighter, its search fields give way to the card and the change
+// button. Focus goes to that button, since the field or suggestion that had it is gone.
+function showChosen(side) {
+    side.fields.hidden = true;
+    side.changeButton.hidden = false;
+    side.changeButton.focus();
+}
+
+// Back to an empty search for that side: no fighter, no card, no pending lookup.
+function showSearch(side, index) {
+    side.search.reset();
+    clearFighterCard(side.card);
+    fighters[index] = null;
+    side.changeButton.hidden = true;
+    side.fields.hidden = false;
+}
+
+// The search form, card and change button of each side.
+const pickerSides = SIDES.map(({ formId, cardId, changeId }, index) => {
     const form = document.getElementById(formId);
     const card = document.getElementById(cardId);
-    const search = setupSearch(form, {
+    const side = {
+        form,
+        card,
+        fields: form.querySelector(".search-fields"),
+        input: form.querySelector(".search-input"),
+        changeButton: document.getElementById(changeId),
+    };
+    side.search = setupSearch(form, {
         // A new lookup replaces the current fighter, even if it then fails.
         onLookupStart: () => {
             fighters[index] = null;
@@ -85,10 +109,16 @@ const pickerSides = SIDES.map(({ formId, cardId }, index) => {
             const fighter = createFighter(pokemon);
             renderFighterCard(card, fighter);
             fighters[index] = fighter;
+            showChosen(side);
             updateStartButton();
         },
     });
-    return { form, card, search };
+    side.changeButton.addEventListener("click", () => {
+        showSearch(side, index);
+        updateStartButton();
+        side.input.focus();
+    });
+    return side;
 });
 
 startButton.addEventListener("click", () => {
@@ -100,15 +130,11 @@ startButton.addEventListener("click", () => {
 
 // Back to an empty picker, so two fresh Pokémon are chosen for the next battle.
 playAgainButton.addEventListener("click", () => {
-    pickerSides.forEach(({ card, search }, index) => {
-        search.reset();
-        clearFighterCard(card);
-        fighters[index] = null;
-    });
+    pickerSides.forEach(showSearch);
     battle = null;
     updateStartButton();
     showState("picker");
-    pickerSides[0].form.querySelector(".search-input").focus();
+    pickerSides[0].input.focus();
 });
 
 showState("picker");
