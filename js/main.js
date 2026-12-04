@@ -22,8 +22,10 @@ const VISIBLE_SCREENS = {
     finished: ["battle", "finished"],
 };
 
+// Until both fighters are loaded the hint is empty: the instruction above the forms
+// already says what to do.
 const START_HINTS = {
-    waiting: "Elige un Pokémon para cada lado.",
+    waiting: "",
     ready: "¡Listos! Pulsa Combatir para empezar.",
 };
 
@@ -60,9 +62,11 @@ function showState(state) {
     });
 }
 
+// The start button only appears with both fighters loaded, next to a hint that invites
+// to press it. Focus is not moved, so a keyboard user stays where they were.
 function updateStartButton() {
     const ready = fighters.every((fighter) => fighter !== null);
-    startButton.disabled = !ready;
+    startButton.hidden = !ready;
     startHint.textContent = ready ? START_HINTS.ready : START_HINTS.waiting;
 }
 

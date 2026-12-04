@@ -170,6 +170,8 @@ a:focus-visible {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-md);
+    /* Same height with or without the start button, so nothing jumps when it appears */
+    min-height: var(--target-min);
     margin-top: var(--space-lg);
 }
 

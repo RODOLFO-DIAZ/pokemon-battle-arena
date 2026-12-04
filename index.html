@@ -18,7 +18,7 @@
         <!-- Picker: choose one Pokémon for each side -->
         <section id="picker" class="screen" aria-labelledby="picker-title">
             <h2 id="picker-title" class="screen-title">Elige a los luchadores</h2>
-            <p id="search-hint" class="picker-intro">Escribe un nombre o número y elige una sugerencia (también con las flechas) o pulsa Buscar.</p>
+            <p id="search-hint" class="picker-intro"><strong>Elige un Pokémon para cada lado:</strong> escribe un nombre o número y elige una sugerencia (también con las flechas) o pulsa Buscar.</p>
 
             <div class="picker-grid">
                 <!-- Fighter 1: search and card -->
@@ -56,10 +56,10 @@
                 </div>
             </div>
 
-            <!-- Start: enabled once both fighters are loaded -->
+            <!-- Start: shown once both fighters are loaded, with a hint that invites to press it -->
             <div class="picker-actions">
-                <button id="start-battle" type="button" class="button" aria-describedby="start-hint" disabled>¡Combatir!</button>
-                <p id="start-hint" class="picker-hint" role="status">Elige un Pokémon para cada lado.</p>
+                <button id="start-battle" type="button" class="button" aria-describedby="start-hint" hidden>¡Combatir!</button>
+                <p id="start-hint" class="picker-hint" role="status"></p>
             </div>
         </section>
 
