@@ -99,12 +99,6 @@ const pickerSides = SIDES.map(({ formId, cardId, changeId }, index) => {
         changeButton: document.getElementById(changeId),
     };
     side.search = setupSearch(form, {
-        // A new lookup replaces the current fighter, even if it then fails.
-        onLookupStart: () => {
-            fighters[index] = null;
-            clearFighterCard(card);
-            updateStartButton();
-        },
         onFound: (pokemon) => {
             const fighter = createFighter(pokemon);
             renderFighterCard(card, fighter);
