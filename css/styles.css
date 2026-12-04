@@ -120,6 +120,14 @@ a:focus-visible {
     font-size: var(--font-size-screen-title);
 }
 
+/* "Combate" and the result title get focus from main.js (tabindex="-1"): same ring as
+   the controls, shown only when the browser would show it for the keyboard. */
+.screen-title:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+}
+
 /* ==========================================================================
    Result: shown below the battle once a fighter reaches 0 HP
    ========================================================================== */
