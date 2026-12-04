@@ -16,7 +16,8 @@ const FALLBACK_MOVE = "Struggle";
 
 const MESSAGES = {
     hp: (hp, maxHp) => `PS: ${hp} / ${maxHp}`,
-    start: (first, second) => `¡${first.name} contra ${second.name}! Pulsa un movimiento para atacar.`,
+    matchup: (first, second) => `¡${first.name} contra ${second.name}!`,
+    start: "Pulsa un movimiento para atacar.",
     hit: (attacker, move, damage) => `¡${attacker.name} usó ${move}! −${damage} PS`,
     fainted: (fighter) => `¡${fighter.name} no puede seguir!`,
     movesTitle: (fighter) => `Movimientos de ${fighter.name}`,
@@ -24,6 +25,7 @@ const MESSAGES = {
     winnerHp: (fighter) => `Le quedaron ${fighter.hp} de ${fighter.maxHp} PS.`,
 };
 
+const BATTLE_TITLE_ID = "battle-title";
 const RESULT_IDS = { title: "finished-title", summary: "finished-summary" };
 
 function findSideElements({ id, movesId }) {
@@ -76,6 +78,7 @@ function describeHit(battle) {
 // `onMove(sideIndex, move)` runs when a move button of that side is pressed.
 export function createBattleView(messageElement, { onMove }) {
     const sides = SIDES.map(findSideElements);
+    const battleTitle = document.getElementById(BATTLE_TITLE_ID);
     const resultTitle = document.getElementById(RESULT_IDS.title);
     const resultSummary = document.getElementById(RESULT_IDS.summary);
 
@@ -107,7 +110,9 @@ export function createBattleView(messageElement, { onMove }) {
             renderHp(elements, fighter);
             renderMoves(elements, fighter);
         });
-        messageElement.textContent = MESSAGES.start(...battle.fighters);
+        // The title gets focus when the battle starts, so screen readers announce the matchup.
+        battleTitle.textContent = MESSAGES.matchup(...battle.fighters);
+        messageElement.textContent = MESSAGES.start;
     }
 
     // Called after every attack: only the target's HP and the message change.

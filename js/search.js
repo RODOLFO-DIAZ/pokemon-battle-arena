@@ -33,9 +33,12 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
     let lookupRequestId = 0;
     let lookupController = null;
 
-    function showStatus(message, isError = false) {
+    // `screenReaderOnly` hides the text but keeps it announced: "Encontrado" repeats the
+    // name the card already shows.
+    function showStatus(message, { isError = false, screenReaderOnly = false } = {}) {
         status.textContent = message;
         status.classList.toggle("search-status-error", isError);
+        status.classList.toggle("visually-hidden", screenReaderOnly);
     }
 
     function hideSuggestions() {
@@ -44,6 +47,8 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
     }
 
     function renderSuggestions(names) {
+        // New suggestions replace the focused button; send focus back to the field, not to <body>.
+        const hadFocus = list.contains(document.activeElement);
         const items = names.map((name) => {
             const button = document.createElement("button");
             button.type = "button";
@@ -56,6 +61,19 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         });
         list.replaceChildren(...items);
         list.hidden = items.length === 0;
+        if (hadFocus) {
+            input.focus();
+        }
+    }
+
+    function getSuggestionButtons() {
+        return [...list.querySelectorAll(".suggestion-button")];
+    }
+
+    // Focus goes back to the field before the list is emptied, so it is never lost.
+    function closeSuggestions() {
+        input.focus();
+        hideSuggestions();
     }
 
     // Once the list is cached the await resolves before the next paint, so this never flashes.
@@ -65,7 +83,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
             return await getPokemonNames();
         } catch {
             if (requestId === suggestRequestId) {
-                showStatus(MESSAGES.namesFailed, true);
+                showStatus(MESSAGES.namesFailed, { isError: true });
             }
             return null;
         }
@@ -91,11 +109,11 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
 
     function showLookupError(error, text) {
         if (error instanceof NotFoundError) {
-            showStatus(MESSAGES.notFound(text), true);
+            showStatus(MESSAGES.notFound(text), { isError: true });
         } else if (error instanceof NetworkError) {
-            showStatus(MESSAGES.network, true);
+            showStatus(MESSAGES.network, { isError: true });
         } else {
-            showStatus(MESSAGES.http, true);
+            showStatus(MESSAGES.http, { isError: true });
         }
     }
 
@@ -111,7 +129,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         try {
             const pokemon = await getPokemon(normalizeName(text), lookupController.signal);
             if (requestId === lookupRequestId) {
-                showStatus(MESSAGES.found(formatName(pokemon.name)));
+                showStatus(MESSAGES.found(formatName(pokemon.name)), { screenReaderOnly: true });
                 onFound?.(pokemon);
             }
         } catch (error) {
@@ -123,6 +141,40 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
 
     input.addEventListener("input", () => {
         suggestLater(input.value.trim());
+    });
+
+    // Keyboard: ArrowDown enters the list from the field, the arrows move through it, and
+    // ArrowUp on the first suggestion or Escape go back to the field. Enter and Tab work
+    // as on any button.
+    input.addEventListener("keydown", (event) => {
+        if (list.hidden) {
+            return; // Escape keeps its native meaning: clear the field
+        }
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            getSuggestionButtons()[0]?.focus();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            hideSuggestions();
+        }
+    });
+
+    list.addEventListener("keydown", (event) => {
+        const buttons = getSuggestionButtons();
+        const index = buttons.indexOf(document.activeElement);
+        if (index === -1) {
+            return;
+        }
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            buttons[Math.min(index + 1, buttons.length - 1)].focus();
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            (index === 0 ? input : buttons[index - 1]).focus();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            closeSuggestions();
+        }
     });
 
     list.addEventListener("click", (event) => {
@@ -137,7 +189,7 @@ export function setupSearch(form, { onLookupStart, onFound } = {}) {
         event.preventDefault();
         const text = input.value.trim();
         if (text === "") {
-            showStatus(MESSAGES.empty, true); // "required" lets a value of only spaces through
+            showStatus(MESSAGES.empty, { isError: true }); // "required" lets a value of only spaces through
             return;
         }
         lookUp(text);

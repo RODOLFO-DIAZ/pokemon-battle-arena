@@ -76,6 +76,19 @@ a:focus-visible {
     display: none;
 }
 
+/* Read by screen readers, not shown on screen */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* ==========================================================================
    Layout
    ========================================================================== */
@@ -120,6 +133,14 @@ a:focus-visible {
     font-size: var(--font-size-screen-title);
 }
 
+/* "Combate" and the result title get focus from main.js (tabindex="-1"): same ring as
+   the controls, shown only when the browser would show it for the keyboard. */
+.screen-title:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+}
+
 /* ==========================================================================
    Result: shown below the battle once a fighter reaches 0 HP
    ========================================================================== */
@@ -140,6 +161,12 @@ a:focus-visible {
 /* ==========================================================================
    Picker
    ========================================================================== */
+/* One instruction for both search forms, read by each field through aria-describedby. */
+.picker-intro {
+    margin: 0 0 var(--space-lg);
+    color: var(--color-text-muted);
+}
+
 .picker-grid {
     display: grid;
     gap: var(--space-lg);
@@ -156,6 +183,8 @@ a:focus-visible {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-md);
+    /* Same height with or without the start button, so nothing jumps when it appears */
+    min-height: var(--target-min);
     margin-top: var(--space-lg);
 }
 
@@ -190,6 +219,18 @@ a:focus-visible {
     cursor: not-allowed;
 }
 
+/* Secondary: outlined, for actions that back up the main one (Buscar backs up the suggestions). */
+.button-secondary {
+    color: var(--color-accent);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-accent);
+}
+
+.button-secondary:hover:not(:disabled) {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+}
+
 .button:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
@@ -202,6 +243,18 @@ a:focus-visible {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+}
+
+/* Label, field and suggestions: hidden while the side has its fighter */
+.search-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+/* Explicit, because the display above would override [hidden] */
+.search-fields[hidden] {
+    display: none;
 }
 
 .search-title {
@@ -229,6 +282,13 @@ a:focus-visible {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
+}
+
+/* Muted text instead of the browser grey, which is often below 4.5:1; opacity 1 because
+   Firefox fades placeholders by default. */
+.search-input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
 }
 
 .search-input:focus-visible {
@@ -293,6 +353,16 @@ a:focus-visible {
     display: none;
 }
 
+/* The card fills its column, so both cards are as tall as the taller one when the
+   columns sit side by side. */
+.picker-side .fighter-card {
+    flex: 1;
+}
+
+.change-fighter {
+    align-self: flex-start;
+}
+
 .fighter-sprite {
     flex-shrink: 0;
     width: 6rem;
@@ -342,7 +412,7 @@ a:focus-visible {
 /* Own background: sky above, grass below, drawn only with gradients. */
 .battle-field {
     display: grid;
-    gap: var(--space-lg);
+    gap: var(--space-md);
     padding: var(--space-md);
     background-image: linear-gradient(
         to bottom,
@@ -355,25 +425,28 @@ a:focus-visible {
     border-radius: var(--radius-md);
 }
 
-/* Diagonal: the rival's sprite sits on the right, the player's on the left. */
+/* One block per Pokémon, its HP card attached to its sprite. The diagonal runs between
+   the blocks: the rival on the right, the player on the left. Each card sits on the
+   outer edge of its block, away from the other Pokémon. */
 .battle-fighter {
+    width: min(75%, 18rem);
     display: grid;
-    align-items: center;
-    gap: var(--space-md);
+    justify-items: center;
+    gap: var(--space-sm);
 }
 
 .battle-fighter-rival {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "status sprite";
+    justify-self: end;
+    grid-template-areas:
+        "status"
+        "sprite";
 }
 
 .battle-fighter-player {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "sprite status";
-}
-
-.battle-fighter-player .battle-status {
-    justify-self: end;
+    justify-self: start;
+    grid-template-areas:
+        "sprite"
+        "status";
 }
 
 .battle-sprite-slot {
@@ -397,7 +470,6 @@ a:focus-visible {
 .battle-status {
     grid-area: status;
     width: 100%;
-    max-width: 18rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
