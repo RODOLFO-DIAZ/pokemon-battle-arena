@@ -3,6 +3,7 @@
 import { getPokemonNames, getPokemon, isAbortError, NotFoundError, NetworkError } from "./api.js";
 import { debounce } from "./debounce.js";
 import { filterNames, formatName, normalizeName } from "./names.js";
+import { createSuggestionList } from "./suggestions.js";
 
 const SUGGEST_DELAY_MS = 300;
 const NUMBER_PATTERN = /^\d+$/;
@@ -21,59 +22,40 @@ const MESSAGES = {
     http: "PokéAPI no respondió como se esperaba. Pulsa Buscar para reintentar.",
 };
 
+function getLookupErrorMessage(error, text) {
+    if (error instanceof NotFoundError) {
+        return MESSAGES.notFound(text);
+    }
+    return error instanceof NetworkError ? MESSAGES.network : MESSAGES.http;
+}
+
+// `screenReaderOnly` hides the text but keeps it announced: "Encontrado" repeats the
+// name the card already shows.
+function createStatusWriter(element) {
+    return (message, { isError = false, screenReaderOnly = false } = {}) => {
+        element.textContent = message;
+        element.classList.toggle("search-status-error", isError);
+        element.classList.toggle("visually-hidden", screenReaderOnly);
+    };
+}
+
 // onFound runs only for the latest lookup; aborted or stale responses never reach it.
 export function setupSearch(form, { onFound } = {}) {
     const input = form.querySelector(".search-input");
     const list = form.querySelector(".suggestions");
-    const status = form.querySelector(".search-status");
+    const showStatus = createStatusWriter(form.querySelector(".search-status"));
 
     // Each new request makes older responses stale, even if they cannot be aborted.
     let suggestRequestId = 0;
     let lookupRequestId = 0;
     let lookupController = null;
 
-    // `screenReaderOnly` hides the text but keeps it announced: "Encontrado" repeats the
-    // name the card already shows.
-    function showStatus(message, { isError = false, screenReaderOnly = false } = {}) {
-        status.textContent = message;
-        status.classList.toggle("search-status-error", isError);
-        status.classList.toggle("visually-hidden", screenReaderOnly);
-    }
-
-    function hideSuggestions() {
-        list.replaceChildren();
-        list.hidden = true;
-    }
-
-    function renderSuggestions(names) {
-        // New suggestions replace the focused button; send focus back to the field, not to <body>.
-        const hadFocus = list.contains(document.activeElement);
-        const items = names.map((name) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "suggestion-button";
-            button.dataset.name = name;
-            button.textContent = formatName(name);
-            const item = document.createElement("li");
-            item.append(button);
-            return item;
-        });
-        list.replaceChildren(...items);
-        list.hidden = items.length === 0;
-        if (hadFocus) {
-            input.focus();
-        }
-    }
-
-    function getSuggestionButtons() {
-        return [...list.querySelectorAll(".suggestion-button")];
-    }
-
-    // Focus goes back to the field before the list is emptied, so it is never lost.
-    function closeSuggestions() {
-        input.focus();
-        hideSuggestions();
-    }
+    const suggestions = createSuggestionList(input, list, {
+        onPick: (name) => {
+            input.value = name;
+            lookUp(name);
+        },
+    });
 
     // Once the list is cached the await resolves before the next paint, so this never flashes.
     async function loadNames(requestId) {
@@ -91,7 +73,7 @@ export function setupSearch(form, { onFound } = {}) {
     async function suggest(text) {
         const requestId = ++suggestRequestId;
         if (text === "" || NUMBER_PATTERN.test(text)) {
-            hideSuggestions();
+            suggestions.hide();
             showStatus(text === "" ? "" : MESSAGES.number(text));
             return;
         }
@@ -100,26 +82,16 @@ export function setupSearch(form, { onFound } = {}) {
             return;
         }
         const matches = filterNames(names, text);
-        renderSuggestions(matches);
+        suggestions.render(matches);
         showStatus(matches.length === 0 ? MESSAGES.noMatches : MESSAGES.matches(matches.length));
     }
 
     const suggestLater = debounce(suggest, SUGGEST_DELAY_MS);
 
-    function showLookupError(error, text) {
-        if (error instanceof NotFoundError) {
-            showStatus(MESSAGES.notFound(text), { isError: true });
-        } else if (error instanceof NetworkError) {
-            showStatus(MESSAGES.network, { isError: true });
-        } else {
-            showStatus(MESSAGES.http, { isError: true });
-        }
-    }
-
     async function lookUp(text) {
         suggestLater.cancel();
         suggestRequestId++; // a pending suggestion must not overwrite the lookup status
-        hideSuggestions();
+        suggestions.hide();
         lookupController?.abort();
         lookupController = new AbortController();
         const requestId = ++lookupRequestId;
@@ -132,55 +104,13 @@ export function setupSearch(form, { onFound } = {}) {
             }
         } catch (error) {
             if (!isAbortError(error) && requestId === lookupRequestId) {
-                showLookupError(error, text);
+                showStatus(getLookupErrorMessage(error, text), { isError: true });
             }
         }
     }
 
     input.addEventListener("input", () => {
         suggestLater(input.value.trim());
-    });
-
-    // Keyboard: ArrowDown enters the list from the field, the arrows move through it, and
-    // ArrowUp on the first suggestion or Escape go back to the field. Enter and Tab work
-    // as on any button.
-    input.addEventListener("keydown", (event) => {
-        if (list.hidden) {
-            return; // Escape keeps its native meaning: clear the field
-        }
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            getSuggestionButtons()[0]?.focus();
-        } else if (event.key === "Escape") {
-            event.preventDefault();
-            hideSuggestions();
-        }
-    });
-
-    list.addEventListener("keydown", (event) => {
-        const buttons = getSuggestionButtons();
-        const index = buttons.indexOf(document.activeElement);
-        if (index === -1) {
-            return;
-        }
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            buttons[Math.min(index + 1, buttons.length - 1)].focus();
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            (index === 0 ? input : buttons[index - 1]).focus();
-        } else if (event.key === "Escape") {
-            event.preventDefault();
-            closeSuggestions();
-        }
-    });
-
-    list.addEventListener("click", (event) => {
-        const button = event.target.closest(".suggestion-button");
-        if (button !== null) {
-            input.value = button.dataset.name;
-            lookUp(button.dataset.name);
-        }
     });
 
     form.addEventListener("submit", (event) => {
@@ -202,7 +132,7 @@ export function setupSearch(form, { onFound } = {}) {
         lookupController?.abort();
         lookupController = null;
         input.value = "";
-        hideSuggestions();
+        suggestions.hide();
         showStatus("");
     }
 
