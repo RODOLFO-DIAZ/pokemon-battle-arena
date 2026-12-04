@@ -342,7 +342,7 @@ a:focus-visible {
 /* Own background: sky above, grass below, drawn only with gradients. */
 .battle-field {
     display: grid;
-    gap: var(--space-lg);
+    gap: var(--space-md);
     padding: var(--space-md);
     background-image: linear-gradient(
         to bottom,
@@ -355,25 +355,28 @@ a:focus-visible {
     border-radius: var(--radius-md);
 }
 
-/* Diagonal: the rival's sprite sits on the right, the player's on the left. */
+/* One block per Pokémon, its HP card attached to its sprite. The diagonal runs between
+   the blocks: the rival on the right, the player on the left. Each card sits on the
+   outer edge of its block, away from the other Pokémon. */
 .battle-fighter {
+    width: min(75%, 18rem);
     display: grid;
-    align-items: center;
-    gap: var(--space-md);
+    justify-items: center;
+    gap: var(--space-sm);
 }
 
 .battle-fighter-rival {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "status sprite";
+    justify-self: end;
+    grid-template-areas:
+        "status"
+        "sprite";
 }
 
 .battle-fighter-player {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "sprite status";
-}
-
-.battle-fighter-player .battle-status {
-    justify-self: end;
+    justify-self: start;
+    grid-template-areas:
+        "sprite"
+        "status";
 }
 
 .battle-sprite-slot {
@@ -397,7 +400,6 @@ a:focus-visible {
 .battle-status {
     grid-area: status;
     width: 100%;
-    max-width: 18rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
