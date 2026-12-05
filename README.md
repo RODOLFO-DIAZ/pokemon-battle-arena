@@ -4,10 +4,35 @@
 
 A browser game where two Pokémon face each other in a battle arena, built with
 plain HTML, CSS and JavaScript (ES modules, no frameworks and no build step).
-The interface is in Spanish.
+All data comes from the free, keyless [PokéAPI](https://pokeapi.co/); there is
+no backend. The interface is in Spanish.
 
-> Work in progress: this version contains the base page structure. The
-> Pokémon search, the battle and the match end are added step by step.
+## How to play
+
+1. **Pick two fighters.** Type a Pokémon name or number in each search box.
+   Suggestions appear when you pause typing; pick one with the mouse or the
+   arrow keys, or press Enter (or *Buscar*) to load the exact name or number.
+   Each chosen fighter shows its sprite, HP and four random moves. Use
+   *Cambiar Pokémon* to choose another one. The same Pokémon may fight itself.
+2. **Battle.** Once both fighters are loaded, press *¡Combatir!*. There are no
+   turns: any move button on either side can be pressed at any time, and each
+   hit takes a random 10–25 HP from the opponent.
+3. **Play again.** When a Pokémon reaches 0 HP the winner is announced, and
+   *Jugar otra vez* returns to an empty picker for two new fighters.
+
+## Features
+
+- Debounced search: the list of names (`/pokemon?limit=1000`) is requested
+  once and filtered locally, so typing does not send a request per keystroke.
+- Loading, "not found" and network error states, with stale responses
+  discarded and pending requests aborted when a new search starts.
+- HP from the Pokémon's `hp` base stat and moves from its own move list; a
+  Pokémon without moves uses *Struggle*, and a missing sprite is replaced by
+  a placeholder image.
+- Diagonal battle layout with HP bars that change colour (green, amber, red)
+  as HP drops.
+- Responsive from 360 px, keyboard accessible, with status messages announced
+  to screen readers.
 
 ## Run locally
 
@@ -22,16 +47,32 @@ or the Live Server extension in Visual Studio Code, and open the URL it prints.
 
 ## Project structure
 
+The code that fetches data (`api.js`) is kept apart from the game rules
+(pure modules with no DOM access) and from the views that render them.
+
 ```
-index.html      Page with the picker, battle and finished screens
-css/styles.css  Design tokens and layout
-js/main.js      Entry module
+index.html                     Page with the picker, battle and finished screens
+css/styles.css                 Design tokens, layout and responsive rules
+assets/placeholder-sprite.svg  Image shown when a Pokémon has no sprite
+js/
+  main.js                      Entry point: app state and screen changes
+  api.js                       PokéAPI requests and error types (fetch only)
+  names.js                     Name formatting and suggestion filtering (pure)
+  debounce.js                  Delays a call until the input pauses
+  fighter.js                   Builds a fighter: HP and four random moves (pure)
+  battle.js                    Battle rules: random damage and winner (pure)
+  search.js                    Search form view for one fighter
+  suggestions.js               Suggestion list and its keyboard navigation
+  fighter-card.js              Card of a chosen fighter
+  battle-view.js               Battle screen: sprites, HP bars, messages, moves
+  sprite.js                    Sprite image with the placeholder fallback
 ```
 
 ## Credits
 
 Pokémon data and sprites come from [PokéAPI](https://pokeapi.co/): the game
-requests them from its public API once the search is added.
+requests them from its public API while you play, and the sprites are served
+from the PokéAPI sprites repository on GitHub.
 
 ## Disclaimer
 
