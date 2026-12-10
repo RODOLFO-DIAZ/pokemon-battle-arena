@@ -7,6 +7,9 @@ plain HTML, CSS and JavaScript (ES modules, no frameworks and no build step).
 All data comes from the free, keyless [PokéAPI](https://pokeapi.co/); there is
 no backend. The interface is in Spanish.
 
+**Video:** https://youtu.be/RRhSmYL8C28 — a two-minute walkthrough of the
+search and the battle result (in Spanish).
+
 ## How to play
 
 1. **Pick two fighters.** Type a Pokémon name or number in each search box.
@@ -17,15 +20,23 @@ no backend. The interface is in Spanish.
 2. **Battle.** Once both fighters are loaded, press *¡Combatir!*. There are no
    turns: any move button on either side can be pressed at any time, and each
    hit takes a random 10–25 HP from the opponent.
-3. **Play again.** When a Pokémon reaches 0 HP the winner is announced, and
-   *Jugar otra vez* returns to an empty picker for two new fighters.
+3. **Play again.** When a Pokémon reaches 0 HP its moves are disabled and the
+   winner is announced in a result panel below the battle, which stays visible
+   with the final HP. *Jugar otra vez* returns to an empty picker for two new
+   fighters.
 
 ## Features
 
-- Debounced search: the list of names (`/pokemon?limit=1000`) is requested
-  once and filtered locally, so typing does not send a request per keystroke.
-- Loading, "not found" and network error states, with stale responses
-  discarded and pending requests aborted when a new search starts.
+- Efficient search: the list of names (`/pokemon?limit=1000`) is requested
+  once, kept in memory and shared by both fighters, and filtered locally. A
+  300 ms debounce waits for a pause in typing, so there is no request or
+  filtering per keystroke.
+- Loading, "not found" and network error states. When a new search starts, the
+  pending request is cancelled with `AbortController`, and a request id keeps
+  a stale response from updating the interface.
+- The battle stays on screen when it ends, so the final HP and the winner are
+  seen together; keyboard focus moves to the result heading so screen readers
+  announce the winner, with no extra timers.
 - HP from the Pokémon's `hp` base stat and moves from its own move list; a
   Pokémon without moves uses *Struggle*, and a missing sprite is replaced by
   a placeholder image.
